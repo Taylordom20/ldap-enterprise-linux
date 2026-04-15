@@ -1,0 +1,225 @@
+version: '3.8'
+
+services:
+  # OpenLDAP Server - Primary Directory Service
+  slapd:
+    image: osixia/openldap:1.5.0
+    container_name: ldap-slapd
+
+    # Network configuration
+    ports:
+      - "389:389"      # LDAP (unencrypted, for testing)
+      - "636:636"      # LDAPS (TLS encrypted, production)
+
+    networks:
+      - ldap-network
+
+    # Volume mounts for persistence and configuration
+    volumes:
+      # Persist OpenLDAP database (critical for data retention)
+      - ldap-data:/var/lib/ldap
+      # Persist OpenLDAP configuration
+      - ldap-config:/etc/ldap/slapd.d
+      # Optional: mount TLS certificates (if you have them)
+      # - ./config/certs:/container/service/slapd/assets/certs:ro
+
+    # Environment variables for OpenLDAP configuration
+    environment:
+      # Base DN for the directory tree
+      LDAP_BASE_DN: "dc=enterprise,dc=local"
+
+      # Admin user credentials (change in production!)
+      LDAP_ADMIN_USERNAME: "admin"
+      LDAP_ADMIN_PASSWORD: "adminPassword123"
+
+      # Optional LDAP configuration
+      LDAP_CONFIG_PASSWORD: "configPassword123"
+
+      # Enable additional schemas (posixAccount for Linux)
+      LDAP_ADDITIONAL_SCHEMAS: "posixAccount,posixGroup,inetOrgPerson"
+
+      # Enable password policy overlay
+      LDAP_ALLOW_UNSIGNED_BIND: "false"
+
+      # Logging level (0=silent, 256=stats, 512=timing)
+      LDAP_LOG_LEVEL: "256"
+
+      # TLS configuration
+      LDAP_TLS_ENFORCE: "false"  # Set to "true" for production
+      LDAP_TLS_CRT_FILENAME: "ldap.crt"
+      LDAP_TLS_KEY_FILENAME: "ldap.key"
+      LDAP_TLS_CA_CRT_FILENAME: "ca.crt"
+      LDAP_TLS_VERIFY_CLIENT: "never"  # Set to "demand" for mutual TLS
+
+    # Health check to ensure LDAP is ready
+    healthcheck:
+      test: ["CMD", "ldapwhoami", "-H", "ldap://localhost", "-D", "cn=admin,dc=enterprise,dc=local", "-w", "adminPassword123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    # Restart policy for production
+    restart: unless-stopped
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # phpLDAPadmin - Web UI for LDAP Management
+  phpldapadmin:
+    image: osixia/phpldapadmin:0.9.0
+    container_name: ldap-admin
+
+    # Network configuration
+    ports:
+      - "8080:80"    # HTTP access to admin interface
+      - "8443:443"   # HTTPS access (if configured)
+
+    networks:
+      - ldap-network
+
+    # Mount phpLDAPadmin configuration
+    volumes:
+      # phpLDAPadmin configuration directory
+      - phpldap-config:/var/www/phpldapadmin
+
+    # Environment variables for phpLDAPadmin
+    environment:
+      # LDAP server configuration
+      PHPLDAPADMIN_LDAP_HOSTS: "slapd"
+      PHPLDAPADMIN_LDAP_CLIENT_ADD_FORM_ATTR: "inetOrgPerson,posixAccount,shadowAccount,organizationalRole"
+
+      # Admin credentials for phpLDAPadmin
+      PHPLDAPADMIN_LDAP_CLIENT_BIND_ID: "cn=admin,dc=enterprise,dc=local"
+      PHPLDAPADMIN_LDAP_CLIENT_BIND_PASS: "adminPassword123"
+
+      # phpLDAPadmin options
+      PHPLDAPADMIN_HTTPS: "false"  # Set to true for production with proper certs
+      PHPLDAPADMIN_TRUSTEDIPS: "127.0.0.1,::1"
+
+      # Theme and language settings
+      PHPLDAPADMIN_THEME: "default"
+      PHPLDAPADMIN_LANG: "en_US"
+
+    # Dependency on OpenLDAP being ready
+    depends_on:
+      slapd:
+        condition: service_healthy
+
+    # Health check for phpLDAPadmin
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+    # Restart policy
+    restart: unless-stopped
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# Named volumes for persistent storage
+volumes:
+  # OpenLDAP database volume
+  ldap-data:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=512M  # In-memory storage for testing (use local volume in production)
+
+  # OpenLDAP configuration volume
+  ldap-config:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=100M  # Configuration data
+
+  # phpLDAPadmin configuration
+  phpldap-config:
+    driver: local
+
+# Custom network for service communication
+networks:
+  ldap-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+
+# Additional notes for production deployment:
+#
+# 1. CHANGE PASSWORDS: Update all default passwords:
+#    - LDAP_ADMIN_PASSWORD
+#    - LDAP_CONFIG_PASSWORD
+#    - PHPLDAPADMIN_LDAP_CLIENT_BIND_PASS
+#
+# 2. ENABLE TLS: Set LDAP_TLS_ENFORCE to "true" and mount certificates
+#    - Generate certs with: bash security/tls-setup.sh
+#    - Mount to container: ./config/certs:/container/service/slapd/assets/certs:ro
+#
+# 3. STORAGE: Replace tmpfs volumes with persistent local or network volumes:
+#    ldap-data:
+#      driver: local
+#      driver_opts:
+#        type: nfs
+#        o: addr=nfs-server.enterprise.local,vers=4,soft,timeo=180,bg,tcp
+#        device: ":/export/ldap-data"
+#
+# 4. NETWORKING:
+#    - Use fixed IPs for replication configurations
+#    - Restrict port access with firewall rules
+#    - Use reverse proxy (nginx/HAProxy) for HA setup
+#
+# 5. MONITORING: Add monitoring containers:
+#    - Prometheus for metrics collection
+#    - Grafana for visualization
+#    - Custom slapd exporter for LDAP metrics
+#
+# 6. BACKUP: Schedule automated backups outside containers:
+#    - Mount backup volume or use docker exec
+#    - Run daily: docker exec ldap-slapd slapcat > backup-$(date +%Y%m%d).ldif
+#
+# 7. SECURITY:
+#    - Use secrets management (Docker Secrets, Vault)
+#    - Implement audit logging to centralized system
+#    - Regular security updates and image rebuilds
+#    - Network segmentation with custom networks
+#
+# Usage:
+#   docker-compose up -d              # Start all services
+#   docker-compose down               # Stop all services
+#   docker-compose down -v            # Stop and remove volumes
+#   docker-compose logs -f slapd      # View logs
+#   docker-compose exec slapd bash    # Access container shell

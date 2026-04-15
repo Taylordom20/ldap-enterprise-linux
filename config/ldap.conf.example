@@ -1,0 +1,321 @@
+# ========================================================================
+# LDAP Client Configuration (ldap.conf / nslcd.conf)
+#
+# This file configures LDAP client settings for user/group lookups
+# and authentication. Place in /etc/ldap/ldap.conf or /etc/ldap.conf
+#
+# For libnss-ldap and libpam-ldap, this is the primary configuration.
+# For nslcd (libnss-ldapd), use /etc/nslcd.conf instead.
+#
+# ========================================================================
+
+# Server Connection Settings
+################################################################################
+
+# LDAP server URI(s) - can specify multiple for failover
+# Formats: ldap://host:port  or  ldaps://host:port  (TLS)
+uri ldap://ldap.enterprise.local:389
+# uri ldap://ldap-primary.enterprise.local:389 ldap://ldap-secondary.enterprise.local:389
+
+# Base DN for searches
+base dc=enterprise,dc=local
+
+# Default search scope: base, one, sub (subtree)
+scope sub
+
+
+# Bind Credentials (for LDAP lookups)
+################################################################################
+
+# Service account credentials for directory queries
+# Use a dedicated service account with limited permissions
+# Never use the admin account for client operations
+
+binddn cn=ldapuser,ou=systems,dc=enterprise,dc=local
+bindpw LdapServicePassword123!
+
+# Leave binddn/bindpw empty for anonymous lookups (if permitted)
+# binddn
+# bindpw
+
+
+# Connection Options
+################################################################################
+
+# Operation timeout values (seconds)
+timelimit 30              # Maximum time for search operations
+bind_timelimit 30         # Maximum time for bind operation
+idle_timelimit 3600       # Connection idle timeout
+
+# Network options
+# Port override (usually not needed with uri)
+# port 389
+
+# Use TCP_NODELAY socket option (disable Nagle's algorithm)
+tcp_nodelay yes
+
+# Number of attempts to retrieve the initial server list
+referrals yes             # Follow referrals
+
+# Page size for large result sets (LDAP v3 paging)
+pagesize 1000
+
+
+# SSL/TLS Configuration
+################################################################################
+
+# SSL/TLS usage option: none, start_tls, or on (direct TLS)
+# start_tls: Upgrade connection after bind (STARTTLS on port 389)
+# on: Direct TLS connection (LDAPS on port 636)
+ssl start_tls
+
+# Uncomment for direct LDAPS (instead of STARTTLS)
+# Change port to 636 above
+# ssl on
+
+# Certificate verification: yes, no, hard, soft, demand, never, allow, try
+# no:     Don't verify certificate
+# yes:    Verify certificate (requires valid CA cert)
+# demand: Require valid certificate
+tls_checkpeer no
+
+# Path to trusted CA certificates
+tls_cacertdir /etc/ssl/certs
+# tls_cacertfile /etc/ssl/certs/ca-certificates.crt
+
+# Minimum TLS version: 1.0, 1.1, 1.2, 1.3
+tls_reqcert allow
+# tls_vers_min 1.2
+
+# Cipher suite (if not using defaults)
+# tls_cipher_suite DEFAULT
+
+# Client certificate for mutual TLS (optional)
+# tls_cert /etc/ldap/certs/client.crt
+# tls_key /etc/ldap/certs/client.key
+
+
+# LDAP Search Filter and Base Configuration
+################################################################################
+
+# User search base (can differ from global base)
+# userbase ou=users,dc=enterprise,dc=local
+
+# Group search base
+# groupbase ou=groups,dc=enterprise,dc=local
+
+# Attribute mappings for NSS
+# Uncomment to customize attribute names in your LDAP schema
+
+# User attributes (inetOrgPerson + posixAccount)
+# map attribute uid loginName        # Map 'uid' from different attribute name
+# map attribute gecos cn             # Map gecos (comments) from cn
+# map attribute homeDirectory home   # Map home directory path
+
+# Group attributes (posixGroup)
+# map attribute gidNumber gid
+# map attribute memberUid member
+
+# Default shell for users without loginShell
+# default_shell /bin/bash
+
+# Default home directory base (if homeDirectory not set in LDAP)
+# default_home /home
+
+
+# Search Filter Customization
+################################################################################
+
+# Override default search filters if needed
+# These define what LDAP entries are used for users and groups
+
+# User filter (what LDAP entries count as users)
+# filter passwd (&(objectClass=posixAccount)(uid=*))
+
+# Group filter (what LDAP entries count as groups)
+# filter group (&(objectClass=posixGroup)(cn=*))
+
+# Shadow/password filter
+# filter shadow (&(objectClass=shadowAccount)(uid=*))
+
+
+# Pam Configuration
+################################################################################
+
+# This section applies to libpam-ldap only
+
+# PAM attribute for checking if account is active
+# pam_login_attribute uid
+
+# PAM group to check for access
+# pam_groupdn cn=allowed-users,ou=groups,dc=enterprise,dc=local
+
+# Require memberOf group for authentication
+# pam_check_group_membership yes
+# pam_groupdn cn=ssh-users,ou=groups,dc=enterprise,dc=local
+
+# Update shadow attributes on successful authentication
+# pam_update_shadow yes
+
+
+# NSS Caching
+################################################################################
+
+# This section may apply depending on NSS module used
+
+# Negative cache timeout (seconds)
+# nss_negative_timeout 0
+
+# Group member cache timeout
+# nss_group_check_service yes
+
+
+# Logging and Debug
+################################################################################
+
+# Debug output level (0-7)
+# 0: No logging
+# 1: Log failures only
+# 2: Log failures and warnings
+# 3: Log all connection operations
+# etc.
+# debug 0
+
+# Log file for debug output (if supported)
+# logfile /var/log/ldap-client.log
+
+
+# NSS Map Options (libnss-ldapd specific)
+################################################################################
+
+# If using libnss-ldapd (/etc/nslcd.conf), use these instead:
+
+# map passwd loginName uid
+# map passwd cn gecos
+# map passwd homeDirectory home
+# map passwd loginShell shell
+# map shadow cn loginName
+# map shadow userPassword passwd
+# map shadow shadowLastChange lastchange
+# map shadow shadowMin min
+# map shadow shadowMax max
+# map shadow shadowWarning warning
+# map shadow shadowInactive inactive
+# map shadow shadowExpire expire
+# map shadow shadowFlag flag
+# map group cn name
+# map group gidNumber gid
+# map group memberUid members
+# map group member memberDN
+
+
+# Advanced Options
+################################################################################
+
+# Ignored login shells (users with these shells can't log in)
+# nologin /bin/nologin
+# nologin /usr/sbin/nologin
+# shell /bin/bash
+# shell /bin/sh
+
+# Disable recursive search in user account creation
+# nss_recursive_search_limit 4
+
+# Use RFC2307bis schema (alternate schema with extended attributes)
+# rfc2307bis on
+
+# Enable LDAP schema caching (local cache of schema)
+# Only use if schema doesn't change frequently
+# schema /var/cache/ldap/schema.ldif
+
+# Maximum search result size (bytes)
+# maxbuf 4194304
+
+# Password change policy
+# pam_password_prohibit_message
+# pam_password_change_tries 5
+
+
+# High Availability Configuration
+################################################################################
+
+# Multiple LDAP servers for failover/load balancing
+# List multiple URIs to enable failover
+
+# Primary and secondary servers
+uri ldap://ldap-primary.enterprise.local:389
+uri ldap://ldap-secondary.enterprise.local:389
+# uri ldaps://ldap-tertiary.enterprise.local:636
+
+# Connection retry and failover settings
+# Reconnect after timeout
+# retry_timeout 5
+
+# Delay before first retry (seconds)
+# retry_delay 5
+
+# Number of reconnect attempts
+# retry_max 3
+
+
+# Monitoring and Diagnostics
+################################################################################
+
+# Enable connection monitoring
+# Periodically check connection is still valid
+# interval 60
+
+# Network monitoring options
+# Use TCP keepalive
+tcp_keepalives yes
+
+# Disable socket operations logging
+# verbose off
+
+
+# ========================================================================
+# EXAMPLES
+#
+# Example 1: Simple LDAP Setup (No TLS)
+#
+#   uri ldap://ldap.example.local:389
+#   base dc=example,dc=local
+#   timelimit 30
+#   ssl no
+#
+# Example 2: LDAP with STARTTLS
+#
+#   uri ldap://ldap.example.local:389
+#   base dc=example,dc=local
+#   ssl start_tls
+#   tls_checkpeer no
+#   tls_cacertdir /etc/ssl/certs
+#
+# Example 3: LDAP with Service Account
+#
+#   uri ldap://ldap.example.local:389
+#   base dc=example,dc=local
+#   binddn cn=ldapuser,ou=systems,dc=example,dc=local
+#   bindpw SecurePassword!
+#
+# Example 4: High Availability (Multiple Servers)
+#
+#   uri ldap://ldap1.example.local:389
+#   uri ldap://ldap2.example.local:389
+#   uri ldap://ldap3.example.local:389
+#   base dc=example,dc=local
+#   timelimit 30
+#
+# ========================================================================
+
+# File Permissions
+################################################################################
+
+# This file should have restricted permissions:
+# Owner: root
+# Mode: 644 (readable by all, writable by root only)
+#
+# If bindpw contains credentials, use mode 600 and owner root only:
+# sudo chmod 600 /etc/ldap.conf
+# sudo chown root:root /etc/ldap.conf
+

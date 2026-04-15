@@ -1,0 +1,329 @@
+# ========================================================================
+# LDIF File: Group Definitions and Memberships
+#
+# Defines security groups and access control groups for authorization
+# and resource access management. Groups follow POSIX standards for
+# Unix/Linux integration.
+#
+# Usage: ldapadd -x -D "cn=admin,dc=enterprise,dc=local" \
+#                -w adminPassword123 -f groups.ldif
+# ========================================================================
+
+version: 1
+
+# ========================================================================
+# ADMINISTRATIVE GROUPS
+# ========================================================================
+
+# --------
+# Group: System Administrators (Full Access)
+# --------
+dn: cn=admins,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: admins
+gidNumber: 3000
+description: System Administrators - Full LDAP and infrastructure access
+memberUid: jsmith
+memberUid: alee
+member: uid=jsmith,ou=users,dc=enterprise,dc=local
+member: uid=alee,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: All Users (Default Group)
+# --------
+dn: cn=all-users,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: all-users
+gidNumber: 3001
+description: All enterprise users - membership required for basic access
+memberUid: jsmith
+memberUid: alee
+memberUid: kchen
+memberUid: mgarcia
+memberUid: pdavis
+memberUid: rwilson
+memberUid: sthompson
+memberUid: dmartinez
+member: uid=jsmith,ou=users,dc=enterprise,dc=local
+member: uid=alee,ou=users,dc=enterprise,dc=local
+member: uid=kchen,ou=users,dc=enterprise,dc=local
+member: uid=mgarcia,ou=users,dc=enterprise,dc=local
+member: uid=pdavis,ou=users,dc=enterprise,dc=local
+member: uid=rwilson,ou=users,dc=enterprise,dc=local
+member: uid=sthompson,ou=users,dc=enterprise,dc=local
+member: uid=dmartinez,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# DEPARTMENT-BASED GROUPS
+# ========================================================================
+
+# --------
+# Group: IT Staff
+# --------
+dn: cn=it-staff,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: it-staff
+gidNumber: 3002
+description: Information Technology Department staff
+memberUid: jsmith
+memberUid: alee
+memberUid: kchen
+member: uid=jsmith,ou=users,dc=enterprise,dc=local
+member: uid=alee,ou=users,dc=enterprise,dc=local
+member: uid=kchen,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: HR Staff
+# --------
+dn: cn=hr-staff,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: hr-staff
+gidNumber: 3003
+description: Human Resources Department staff
+memberUid: mgarcia
+member: uid=mgarcia,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: Finance Team
+# --------
+dn: cn=finance-team,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: finance-team
+gidNumber: 3004
+description: Finance Department team
+memberUid: pdavis
+member: uid=pdavis,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: Operations Team
+# --------
+dn: cn=operations-team,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: operations-team
+gidNumber: 3005
+description: Operations Department team
+memberUid: rwilson
+memberUid: sthompson
+memberUid: dmartinez
+member: uid=rwilson,ou=users,dc=enterprise,dc=local
+member: uid=sthompson,ou=users,dc=enterprise,dc=local
+member: uid=dmartinez,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ROLE-BASED GROUPS
+# ========================================================================
+
+# --------
+# Group: Developers (Application Development)
+# --------
+dn: cn=developers,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: developers
+gidNumber: 3010
+description: Application development and software engineering team
+memberUid: alee
+memberUid: kchen
+member: uid=alee,ou=users,dc=enterprise,dc=local
+member: uid=kchen,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: DBAs (Database Administrators)
+# --------
+dn: cn=dbas,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: dbas
+gidNumber: 3011
+description: Database administrators with elevated database access
+memberUid: alee
+member: uid=alee,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: Network Administrators
+# --------
+dn: cn=network-admins,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: network-admins
+gidNumber: 3012
+description: Network administration and infrastructure team
+memberUid: kchen
+memberUid: dmartinez
+member: uid=kchen,ou=users,dc=enterprise,dc=local
+member: uid=dmartinez,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: Security Team
+# --------
+dn: cn=security-team,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: security-team
+gidNumber: 3013
+description: Security operations and incident response team
+memberUid: jsmith
+memberUid: alee
+member: uid=jsmith,ou=users,dc=enterprise,dc=local
+member: uid=alee,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACCESS CONTROL GROUPS
+# ========================================================================
+
+# --------
+# Group: VPN Users (Remote Access)
+# --------
+dn: cn=vpn-users,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: vpn-users
+gidNumber: 3020
+description: Users authorized for VPN remote access
+memberUid: jsmith
+memberUid: alee
+memberUid: kchen
+memberUid: mgarcia
+memberUid: pdavis
+memberUid: rwilson
+memberUid: sthompson
+memberUid: dmartinez
+member: uid=jsmith,ou=users,dc=enterprise,dc=local
+member: uid=alee,ou=users,dc=enterprise,dc=local
+member: uid=kchen,ou=users,dc=enterprise,dc=local
+member: uid=mgarcia,ou=users,dc=enterprise,dc=local
+member: uid=pdavis,ou=users,dc=enterprise,dc=local
+member: uid=rwilson,ou=users,dc=enterprise,dc=local
+member: uid=sthompson,ou=users,dc=enterprise,dc=local
+member: uid=dmartinez,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: SSH Access Users
+# --------
+dn: cn=ssh-users,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: ssh-users
+gidNumber: 3021
+description: Users authorized for SSH access to infrastructure servers
+memberUid: jsmith
+memberUid: alee
+memberUid: kchen
+memberUid: rwilson
+memberUid: sthompson
+member: uid=jsmith,ou=users,dc=enterprise,dc=local
+member: uid=alee,ou=users,dc=enterprise,dc=local
+member: uid=kchen,ou=users,dc=enterprise,dc=local
+member: uid=rwilson,ou=users,dc=enterprise,dc=local
+member: uid=sthompson,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# Group: Sudo Users (Elevated Privileges)
+# --------
+dn: cn=sudo-users,ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: posixGroup
+objectClass: groupOfNames
+cn: sudo-users
+gidNumber: 3022
+description: Users authorized for sudo/administrative commands
+memberUid: jsmith
+memberUid: alee
+memberUid: rwilson
+memberUid: sthompson
+member: uid=jsmith,ou=users,dc=enterprise,dc=local
+member: uid=alee,ou=users,dc=enterprise,dc=local
+member: uid=rwilson,ou=users,dc=enterprise,dc=local
+member: uid=sthompson,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# SCHEMA REFERENCE
+#
+# Object Classes:
+#   - posixGroup: POSIX/Unix group definition (RFC 2307)
+#   - groupOfNames: Group with explicit member DNs (RFC 2256)
+#
+# Group Attributes:
+#   - cn: Common name (group name)
+#   - gidNumber: Numeric group ID (unique, >= 3000 for custom groups)
+#   - description: Group purpose and documentation
+#   - memberUid: Unix username of member (for posixGroup)
+#   - member: Full DN of group member (for groupOfNames)
+#
+# Guidelines for Group Numbers:
+#   - System groups: 0-999 (wheel, sudo, bin, etc.)
+#   - Admin groups: 3000-3099
+#   - Department groups: 3100-3199
+#   - Role groups: 3200-3299
+#   - Access control groups: 3300-3399
+#   - Application groups: 3400+ (custom gids per application)
+#
+# Best Practices:
+#   1. Include both memberUid (for POSIX compatibility) and member (full DN)
+#   2. Keep group names lowercase and hyphenated (group-name)
+#   3. Use descriptive group names that reflect purpose
+#   4. Document group purpose in description field
+#   5. Maintain group ownership and update members regularly
+#   6. Consider nested groups for complex organizational structures
+#   7. Use access control groups for authorization checks
+#   8. Separate functional groups from organizational groups
+#   9. Review group memberships quarterly
+#
+# Dynamic Group Membership:
+#   For dynamic groups based on user attributes, use:
+#   - groupOfEntries with member-based search
+#   - dynamicObject class with generationTime
+#   - Application-layer group calculation (recommended)
+#
+# Group Usage Examples:
+#   - IT Staff: Access to infrastructure logs and monitoring
+#   - Developers: Access to development environments and code repos
+#   - DBAs: Database administration and backup operations
+#   - VPN Users: Remote access via VPN authentication
+#   - SSH Users: SSH key authentication and shell access
+#   - Sudo Users: Administrative command execution
+# ========================================================================

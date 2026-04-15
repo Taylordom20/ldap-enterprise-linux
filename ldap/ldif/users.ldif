@@ -1,0 +1,353 @@
+# ========================================================================
+# LDIF File: User Accounts
+#
+# Creates realistic enterprise user accounts across departments with
+# proper POSIX attributes for Linux/Unix authentication.
+#
+# Users are organized by department but stored in a flat ou=users
+# container for better performance and flexibility.
+#
+# Usage: ldapadd -x -D "cn=admin,dc=enterprise,dc=local" \
+#                -w adminPassword123 -f users.ldif
+# ========================================================================
+
+version: 1
+
+# ========================================================================
+# INFORMATION TECHNOLOGY DEPARTMENT USERS
+# ========================================================================
+
+# --------
+# User: John Smith (IT Manager)
+# --------
+dn: uid=jsmith,ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: jsmith
+cn: John Smith
+sn: Smith
+givenName: John
+mail: jsmith@enterprise.local
+telephoneNumber: +1-555-0101
+mobile: +1-555-0201
+department: IT
+title: IT Manager
+description: Senior IT Manager, Enterprise Infrastructure
+uidNumber: 2001
+gidNumber: 2001
+homeDirectory: /home/jsmith
+loginShell: /bin/bash
+userPassword: {CRYPT}$6$rounds=656000$jsmith.salt$hashedpassword
+shadowMax: 90
+shadowMin: 1
+shadowWarning: 7
+shadowInactive: 30
+shadowLastChange: 19822
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# User: Alice Lee (Linux Systems Administrator)
+# --------
+dn: uid=alee,ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: alee
+cn: Alice Lee
+sn: Lee
+givenName: Alice
+mail: alee@enterprise.local
+telephoneNumber: +1-555-0102
+mobile: +1-555-0202
+department: IT
+title: Senior Linux Administrator
+description: Linux Systems Administrator, Database and Infrastructure
+uidNumber: 2002
+gidNumber: 2002
+homeDirectory: /home/alee
+loginShell: /bin/bash
+userPassword: {CRYPT}$6$rounds=656000$alee.salt$hashedpassword
+shadowMax: 90
+shadowMin: 1
+shadowWarning: 7
+shadowInactive: 30
+shadowLastChange: 19822
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# User: Kevin Chen (Network Engineer)
+# --------
+dn: uid=kchen,ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: kchen
+cn: Kevin Chen
+sn: Chen
+givenName: Kevin
+mail: kchen@enterprise.local
+telephoneNumber: +1-555-0103
+mobile: +1-555-0203
+department: IT
+title: Network Engineer
+description: Enterprise Network Engineering and Security
+uidNumber: 2003
+gidNumber: 2003
+homeDirectory: /home/kchen
+loginShell: /bin/bash
+userPassword: {CRYPT}$6$rounds=656000$kchen.salt$hashedpassword
+shadowMax: 90
+shadowMin: 1
+shadowWarning: 7
+shadowInactive: 30
+shadowLastChange: 19822
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# HUMAN RESOURCES DEPARTMENT USERS
+# ========================================================================
+
+# --------
+# User: Maria Garcia (HR Manager)
+# --------
+dn: uid=mgarcia,ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: mgarcia
+cn: Maria Garcia
+sn: Garcia
+givenName: Maria
+mail: mgarcia@enterprise.local
+telephoneNumber: +1-555-0104
+mobile: +1-555-0204
+department: HR
+title: HR Manager
+description: Human Resources Manager, Recruitment and Benefits
+uidNumber: 2004
+gidNumber: 2004
+homeDirectory: /home/mgarcia
+loginShell: /bin/bash
+userPassword: {CRYPT}$6$rounds=656000$mgarcia.salt$hashedpassword
+shadowMax: 90
+shadowMin: 1
+shadowWarning: 7
+shadowInactive: 30
+shadowLastChange: 19822
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# FINANCE DEPARTMENT USERS
+# ========================================================================
+
+# --------
+# User: Patricia Davis (Finance Manager)
+# --------
+dn: uid=pdavis,ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: pdavis
+cn: Patricia Davis
+sn: Davis
+givenName: Patricia
+mail: pdavis@enterprise.local
+telephoneNumber: +1-555-0105
+mobile: +1-555-0205
+department: Finance
+title: Finance Manager
+description: Finance Department Manager, Accounting and Compliance
+uidNumber: 2005
+gidNumber: 2005
+homeDirectory: /home/pdavis
+loginShell: /bin/bash
+userPassword: {CRYPT}$6$rounds=656000$pdavis.salt$hashedpassword
+shadowMax: 90
+shadowMin: 1
+shadowWarning: 7
+shadowInactive: 30
+shadowLastChange: 19822
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# OPERATIONS DEPARTMENT USERS
+# ========================================================================
+
+# --------
+# User: Robert Wilson (Operations Lead)
+# --------
+dn: uid=rwilson,ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: rwilson
+cn: Robert Wilson
+sn: Wilson
+givenName: Robert
+mail: rwilson@enterprise.local
+telephoneNumber: +1-555-0106
+mobile: +1-555-0206
+department: Operations
+title: Operations Lead
+description: Service Operations Manager, Infrastructure Support and Monitoring
+uidNumber: 2006
+gidNumber: 2006
+homeDirectory: /home/rwilson
+loginShell: /bin/bash
+userPassword: {CRYPT}$6$rounds=656000$rwilson.salt$hashedpassword
+shadowMax: 90
+shadowMin: 1
+shadowWarning: 7
+shadowInactive: 30
+shadowLastChange: 19822
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# User: Sarah Thompson (System Administrator)
+# --------
+dn: uid=sthompson,ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: sthompson
+cn: Sarah Thompson
+sn: Thompson
+givenName: Sarah
+mail: sthompson@enterprise.local
+telephoneNumber: +1-555-0107
+mobile: +1-555-0207
+department: Operations
+title: System Administrator
+description: System Administrator, Server Operations and Monitoring
+uidNumber: 2007
+gidNumber: 2007
+homeDirectory: /home/sthompson
+loginShell: /bin/bash
+userPassword: {CRYPT}$6$rounds=656000$sthompson.salt$hashedpassword
+shadowMax: 90
+shadowMin: 1
+shadowWarning: 7
+shadowInactive: 30
+shadowLastChange: 19822
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# --------
+# User: David Martinez (Network Operations)
+# --------
+dn: uid=dmartinez,ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: person
+objectClass: organizationalPerson
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: dmartinez
+cn: David Martinez
+sn: Martinez
+givenName: David
+mail: dmartinez@enterprise.local
+telephoneNumber: +1-555-0108
+mobile: +1-555-0208
+department: Operations
+title: Network Operations Specialist
+description: Network Operations, Monitoring and Performance Management
+uidNumber: 2008
+gidNumber: 2008
+homeDirectory: /home/dmartinez
+loginShell: /bin/bash
+userPassword: {CRYPT}$6$rounds=656000$dmartinez.salt$hashedpassword
+shadowMax: 90
+shadowMin: 1
+shadowWarning: 7
+shadowInactive: 30
+shadowLastChange: 19822
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# SCHEMA REFERENCE
+#
+# Object Classes:
+#   - inetOrgPerson: Internet organization user (RFC 2798)
+#   - posixAccount: POSIX/Unix account information (RFC 2307)
+#   - shadowAccount: Shadow password information (RFC 2307)
+#
+# POSIX Attributes:
+#   - uidNumber: Numeric Unix user ID (must be unique, >= 2000)
+#   - gidNumber: Primary numeric Unix group ID
+#   - homeDirectory: Home directory path (typically /home/{uid})
+#   - loginShell: Login shell (e.g., /bin/bash, /bin/nologin)
+#
+# Shadow/Password Attributes:
+#   - userPassword: Password (stored in hashed format)
+#   - shadowMax: Password maximum lifetime (days)
+#   - shadowMin: Password minimum lifetime (days)
+#   - shadowWarning: Days before expiration to warn user
+#   - shadowInactive: Days after expiration account remains active
+#   - shadowLastChange: Days since password was last changed
+#
+# Internet Organization Attributes:
+#   - uid: Unix username (unique, lowercase)
+#   - cn: Common name (full name)
+#   - sn: Surname/Last name
+#   - givenName: First name
+#   - mail: Email address
+#   - telephoneNumber: Office phone
+#   - mobile: Mobile phone number
+#   - department: Department name
+#   - title: Job title
+#   - description: Text description/notes
+#
+# Timestamp Attributes:
+#   - createTimestamp: UTC creation time (auto-set by server)
+#   - modifyTimestamp: UTC modification time (auto-set by server)
+#
+# Password Hashing:
+#   Use slappasswd utility to generate hashed passwords:
+#   $ slappasswd -h {CRYPT}
+#   Enter password: <your password>
+#   {CRYPT}$6$rounds=656000$salt$hashedpassword
+#
+#   Or for SSHA (Salted SHA):
+#   $ slappasswd -h {SSHA}
+#   {SSHA}hashed+base64+encoded
+#
+# Best Practices:
+#   1. Never store plaintext passwords in LDIF files
+#   2. Use strong passwords with mixed case, numbers, symbols
+#   3. Set appropriate shadowMax values (30-90 days typical)
+#   4. Ensure uidNumber > 999 (avoid system UIDs)
+#   5. Use consistent naming conventions across entries
+#   6. Include comprehensive descriptions for audit purposes
+#   7. Reference organization structure via department attribute
+#   8. Maintain consistency between cn and givenName/sn
+# ========================================================================

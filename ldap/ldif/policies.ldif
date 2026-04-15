@@ -1,0 +1,261 @@
+# ========================================================================
+# LDIF File: Password Policies and Access Control Rules
+#
+# Defines password policy enforcement using RFC 2876 (Password Policy
+# for LDAP Userpassword Attribute) and access control directives.
+#
+# Usage: ldapadd -x -D "cn=admin,dc=enterprise,dc=local" \
+#                -w adminPassword123 -f policies.ldif
+# ========================================================================
+
+version: 1
+
+# ========================================================================
+# DEFAULT PASSWORD POLICY
+# Enforces password requirements for all users
+# ========================================================================
+dn: cn=default-password-policy,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+objectClass: pwdPolicy
+cn: default-password-policy
+pwdMaxAge: 7776000
+pwdExpireWarning: 604800
+pwdInHistory: 5
+pwdMaxFailure: 3
+pwdLockout: TRUE
+pwdLockoutDuration: 900
+pwdMustChange: TRUE
+pwdAllowUserChange: TRUE
+pwdSafeModify: TRUE
+pwdMinLength: 12
+pwdGraceAuthNLimit: 0
+description: Default password policy - enforced for all users
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# STRICT PASSWORD POLICY
+# For sensitive accounts (admins, service accounts)
+# ========================================================================
+dn: cn=strict-password-policy,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+objectClass: pwdPolicy
+cn: strict-password-policy
+pwdMaxAge: 2592000
+pwdExpireWarning: 604800
+pwdInHistory: 10
+pwdMaxFailure: 2
+pwdLockout: TRUE
+pwdLockoutDuration: 1800
+pwdMustChange: TRUE
+pwdAllowUserChange: TRUE
+pwdSafeModify: TRUE
+pwdMinLength: 16
+pwdGraceAuthNLimit: 0
+description: Strict password policy for administrative and service accounts
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# LENIENT PASSWORD POLICY
+# For non-sensitive accounts (service accounts that don't require frequent changes)
+# ========================================================================
+dn: cn=lenient-password-policy,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+objectClass: pwdPolicy
+cn: lenient-password-policy
+pwdMaxAge: 15552000
+pwdExpireWarning: 1209600
+pwdInHistory: 3
+pwdMaxFailure: 5
+pwdLockout: FALSE
+pwdMustChange: FALSE
+pwdAllowUserChange: TRUE
+pwdSafeModify: FALSE
+pwdMinLength: 8
+pwdGraceAuthNLimit: 3
+description: Lenient policy for service and application accounts
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACCESS CONTROL ENTRY: ADMIN FULL ACCESS
+# cn=admin user has unrestricted access to the directory
+# ========================================================================
+dn: cn=admin-access-rule,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: admin-access-rule
+description: Admin user has full read/write/delete access to all entries
+olcAccess: {0}to * by dn.exact="cn=admin,dc=enterprise,dc=local" manage by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACCESS CONTROL ENTRY: USER ATTRIBUTE RESTRICTIONS
+# Users can only modify their own password and limited attributes
+# ========================================================================
+dn: cn=user-password-rule,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: user-password-rule
+description: Users can only change their own password
+olcAccess: {0}to attrs=userPassword by self write by dn.exact="cn=admin,dc=enterprise,dc=local" manage by anonymous auth by * none
+olcAccess: {1}to attrs=shadowLastChange by self write by dn.exact="cn=admin,dc=enterprise,dc=local" manage by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACCESS CONTROL ENTRY: SENSITIVE ATTRIBUTE RESTRICTIONS
+# Shadow attributes and policy attributes restricted to admins
+# ========================================================================
+dn: cn=sensitive-attributes-rule,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: sensitive-attributes-rule
+description: Sensitive attributes accessible only to administrators
+olcAccess: {0}to attrs=shadowMax,shadowMin,shadowWarning,shadowInactive,pwdMaxAge,pwdInHistory by dn.exact="cn=admin,dc=enterprise,dc=local" manage by * none
+olcAccess: {1}to attrs=pwdFailureTime,pwdAccountLockedTime by dn.exact="cn=admin,dc=enterprise,dc=local" write by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACCESS CONTROL ENTRY: USER SELF-READ
+# Users can read their own entry and contact information
+# ========================================================================
+dn: cn=user-self-read-rule,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: user-self-read-rule
+description: Users can read their own entry (excluding sensitive attributes)
+olcAccess: {0}to filter="(objectClass=inetOrgPerson)" attrs=@inetOrgPerson by self read by dn.exact="cn=admin,dc=enterprise,dc=local" manage by * none
+olcAccess: {1}to filter="(objectClass=posixAccount)" attrs=@posixAccount by self read by dn.exact="cn=admin,dc=enterprise,dc=local" manage by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACCESS CONTROL ENTRY: GROUP READ ACCESS
+# All authenticated users can read group information for authorization
+# ========================================================================
+dn: cn=group-read-rule,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: group-read-rule
+description: All users can read group memberships for authorization
+olcAccess: {0}to filter="(objectClass=posixGroup)" attrs=cn,gidNumber,memberUid,member by users read by dn.exact="cn=admin,dc=enterprise,dc=local" manage by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACCESS CONTROL ENTRY: SERVICE ACCOUNT RESTRICTIONS
+# Service accounts have read-only access to specific attributes
+# ========================================================================
+dn: cn=service-account-rule,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: service-account-rule
+description: Service accounts have limited read access for authentication
+olcAccess: {0}to filter="(objectClass=posixAccount)" attrs=uid,cn,uidNumber,gidNumber,homeDirectory,loginShell,mail by dnattr=ou:ou=systems read by dn.exact="cn=admin,dc=enterprise,dc=local" manage by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# POLICY DOCUMENTATION AND AUDIT REFERENCE
+# ========================================================================
+dn: cn=policy-audit-log,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: policy-audit-log
+description: Audit log configuration for policy enforcement
+olcLogLevel: 256
+olcLogFile: /var/log/ldap/audit.log
+auditLog: cn=log
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# POLICY CONSTANTS AND TIMING REFERENCES
+#
+# Password Age Attributes (in seconds):
+#   pwdMaxAge: 2592000 = 30 days
+#   pwdMaxAge: 7776000 = 90 days
+#   pwdMaxAge: 15552000 = 180 days
+#   pwdExpireWarning: 604800 = 7 days
+#   pwdExpireWarning: 1209600 = 14 days
+#   pwdLockoutDuration: 900 = 15 minutes
+#   pwdLockoutDuration: 1800 = 30 minutes
+#
+# Password Policy Attributes (RFC 2876):
+#   pwdMaxAge: Maximum password lifetime (seconds)
+#   pwdExpireWarning: Days to warn before expiration
+#   pwdInHistory: Number of previous passwords to check
+#   pwdMaxFailure: Maximum failed authentication attempts
+#   pwdLockout: Enable account lockout after failures
+#   pwdLockoutDuration: Duration of lockout (seconds)
+#   pwdMustChange: Force password change at first login
+#   pwdAllowUserChange: Allow users to change their own password
+#   pwdSafeModify: Require old password to change to new
+#   pwdMinLength: Minimum password length (characters)
+#   pwdGraceAuthNLimit: Grace logins after password expiration
+#   pwdFailureTime: Timestamp of failed authentication
+#   pwdAccountLockedTime: When account was locked
+#
+# Access Control Directives (RFC 4876):
+#   olcAccess: Access control rules evaluated in order
+#   to: Target entries/attributes matching pattern
+#   by: Who (subject) the rule applies to
+#   manage: Full control (read, write, delete)
+#   write: Create, modify, add, delete
+#   read: Search results, attribute values
+#   auth: Bind/authentication only
+#   none: Deny access
+#   dn.exact: Exact DN match
+#   dn.base: Base/one-level DN match
+#   dn.subtree: Subtree scope match
+#   dn.onelevel: One-level scope match
+#   self: User accessing their own entry
+#   users: Authenticated users
+#   anonymous: Unauthenticated access
+#
+# Policy Application:
+#   1. Policies are evaluated against entries using "olcAccess"
+#   2. First matching rule wins (order matters!)
+#   3. Apply policies when creating/modifying LDAP entries
+#   4. Use explicit ACLs for sensitive data (passwords, employment records)
+#   5. Test ACLs with ldapsearch from different user contexts
+#   6. Document ACL rules for compliance and audit
+#
+# Recommended Password Policy Timeline:
+#
+#   Production Environment:
+#   - Default users: 90 days max age, 7-day warning
+#   - Admin users: 30 days max age, 7-day warning
+#   - Service accounts: 180 days max age (lenient policy)
+#   - Account lockout: 3 failures, 15 minute lockout
+#   - Password history: 5-10 previous passwords
+#   - Minimum length: 12-16 characters
+#
+#   High Security Environment:
+#   - All users: 30 days max age, 14-day warning
+#   - Admin users: 7 days max age, warning at 2 days
+#   - Service accounts: 90 days max age
+#   - Account lockout: 2 failures, 30 minute lockout
+#   - Password history: 10+ previous passwords
+#   - Minimum length: 16+ characters with complexity
+#
+# Audit Logging Configuration:
+#   Monitor these log levels:
+#   - 1 (Trace): Detailed entry processing
+#   - 4 (Debug): General debug information
+#   - 16 (Sync): Replication/sync data
+#   - 32 (Filter): Filter processing
+#   - 64 (Config): Configuration access
+#   - 128 (ACL): Access control rule processing
+#   - 256 (Stats): Connection statistics
+#   - 512 (Timing): Operation timing
+#   - 16384 (Details): Entry matching details
+#   - 32768 (Sync Detail): Detailed sync information
+# ========================================================================

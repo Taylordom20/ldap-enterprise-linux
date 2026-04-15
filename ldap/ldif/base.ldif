@@ -1,0 +1,213 @@
+# ========================================================================
+# LDAP Data Interchange Format (LDIF)
+# Base Directory Information Tree (DIT) Setup
+#
+# This file establishes the foundational structure for the enterprise
+# LDAP directory including the root DN, organizational units, and
+# structural container objects.
+#
+# Compatibility:
+#   - RFC 2849 (LDIF Format)
+#   - RFC 4512 (LDAP Core Schema)
+#   - RFC 2307bis (Unix UID/GID Schema)
+#
+# Usage: ldapadd -x -D "cn=admin,dc=enterprise,dc=local" \
+#                -w adminPassword123 -f base.ldif
+# ========================================================================
+
+version: 1
+
+# ========================================================================
+# Root Distinguished Name (Base DN)
+# dc=enterprise,dc=local represents "enterprise.local" domain
+# ========================================================================
+dn: dc=enterprise,dc=local
+objectClass: top
+objectClass: dcObject
+objectClass: organization
+dc: enterprise
+o: Enterprise IT Infrastructure
+description: Root directory entry for enterprise.local LDAP domain
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# DEPARTMENTS ORGANIZATIONAL UNIT
+# Container for department-based organization structure
+# ========================================================================
+dn: ou=departments,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: departments
+description: Organizational departments for user classification and management
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ------------------------------------------------------------------------
+# Information Technology (IT) Department
+# Core infrastructure and systems administration
+# ------------------------------------------------------------------------
+dn: ou=it,ou=departments,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: it
+description: Information Technology Department - Systems and Infrastructure
+manager: uid=jsmith,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ------------------------------------------------------------------------
+# Human Resources (HR) Department
+# Personnel and administrative management
+# ------------------------------------------------------------------------
+dn: ou=hr,ou=departments,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: hr
+description: Human Resources Department - Personnel Management
+manager: uid=mgarcia,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ------------------------------------------------------------------------
+# Finance Department
+# Financial operations and accounting
+# ------------------------------------------------------------------------
+dn: ou=finance,ou=departments,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: finance
+description: Finance Department - Accounting and Financial Operations
+manager: uid=pdavis,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ------------------------------------------------------------------------
+# Operations Department
+# Service operations and infrastructure support
+# ------------------------------------------------------------------------
+dn: ou=operations,ou=departments,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: operations
+description: Operations Department - Service Delivery and Support
+manager: uid=rwilson,ou=users,dc=enterprise,dc=local
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# USERS ORGANIZATIONAL UNIT
+# Flat container for all user accounts (POSIX users)
+# Organizational association maintained via departmentName attribute
+# ========================================================================
+dn: ou=users,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: users
+description: User accounts for enterprise authentication and authorization
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# GROUPS ORGANIZATIONAL UNIT
+# Container for all group definitions (POSIX groups, application groups)
+# ========================================================================
+dn: ou=groups,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: groups
+description: Security and access control groups for authorization
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# SYSTEMS ORGANIZATIONAL UNIT
+# Service accounts for applications, daemons, and automated services
+# These accounts have restricted permissions and special ACLs
+# ========================================================================
+dn: ou=systems,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: systems
+description: Service and system accounts for applications and daemons
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# POLICIES ORGANIZATIONAL UNIT
+# Container for password policies, access control lists, and directives
+# Uses policyObject class for policy enforcement
+# ========================================================================
+dn: ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: organizationalUnit
+ou: policies
+description: LDAP policies and access control rules
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# SCHEMA AND REFERENCE INFORMATION
+#
+# Object Classes Used:
+#   - top: Base class for all directory entries
+#   - dcObject: Identifies domain component entries
+#   - organization: Organizational entity
+#   - organizationalUnit: Organizational unit container
+#   - inetOrgPerson: Internet organization person (users)
+#   - posixAccount: Unix/Linux account attributes
+#   - posixGroup: Unix/Linux group attributes
+#   - shadowAccount: Shadow password information
+#   - device: Physical/logical devices
+#
+# Attribute Reference:
+#   - dc: Domain component (e.g., "enterprise" in dc=enterprise)
+#   - o: Organization name
+#   - ou: Organizational unit name
+#   - cn: Common name
+#   - uid: Unix user identifier
+#   - gidNumber: Unix group number
+#   - uidNumber: Unix user ID number
+#   - homeDirectory: Unix home directory path
+#   - loginShell: Unix login shell
+#   - userPassword: User password (hashed)
+#   - mail: Email address
+#   - telephoneNumber: Phone number
+#   - mobile: Mobile phone number
+#   - description: Text description
+#   - manager: DN of manager/supervisor
+#   - department: Organizational department
+#   - title: Job title
+#   - createTimestamp: Entry creation time (UTC)
+#   - modifyTimestamp: Entry modification time (UTC)
+#
+# Directory Structure Overview:
+#   dc=enterprise,dc=local
+#   ├── ou=departments (organizational hierarchy)
+#   │   ├── ou=it
+#   │   ├── ou=hr
+#   │   ├── ou=finance
+#   │   └── ou=operations
+#   ├── ou=users (flat user structure)
+#   ├── ou=groups (group definitions)
+#   ├── ou=systems (service accounts)
+#   └── ou=policies (directives and rules)
+#
+# Best Practices:
+#   1. Keep user entries in flat ou=users structure for performance
+#   2. Reference departments via departmentName, not OU membership
+#   3. Use group members for authorization, not OU-based permissions
+#   4. Separate system accounts from user accounts for ACL clarity
+#   5. Maintain policies separately for centralized management
+#   6. Use meaningful descriptions for all entries
+#   7. Include manager references for organizational hierarchy
+#   8. Set appropriate timestamps (use server's actual time)
+#
+# Naming Conventions:
+#   - UIDs: lowercase, no spaces (e.g., jsmith, alee-dev)
+#   - GIDs: descriptive, lowercase (e.g., developers, finance-team)
+#   - UIDs: Start at 2000 (avoid system UIDs 0-999)
+#   - GIDs: Start at 2000 (avoid system GIDs 0-999)
+#   - Home directories: /home/{uid} for standard users
+#   - Home directories: /var/lib/app for service accounts
+# ========================================================================

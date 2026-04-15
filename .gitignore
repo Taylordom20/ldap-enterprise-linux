@@ -1,0 +1,218 @@
+# LDAP Enterprise Linux - Git Ignore File
+
+# Sensitive Configuration Files
+config/slapd.conf
+config/ldap.conf
+config/nslcd.conf
+.env
+.env.local
+.env.*.local
+
+# TLS Certificates and Keys (security sensitive)
+config/certs/
+security/certs/
+*.crt
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Passwords and Credentials
+*.password
+*.pwd
+*.credentials
+*-credentials.json
+.credentials
+.ldap_password
+
+# Logs and Temporary Files
+*.log
+*.log.*
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Backup Files
+*.backup
+*.backup.*
+*.bak
+*.old
+~*
+backup/
+backups/
+
+# LDAP Backups and Data Exports
+ldap-backups/
+*.ldif.backup
+*.ldif.old
+ldap-data-export/
+
+# Database Files
+*.db
+*.mdb
+*.ldb
+*.sqlite
+*.sqlite3
+
+# Python Related
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual Environments
+venv/
+ENV/
+env/
+.venv
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.sublime-project
+.sublime-workspace
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Docker Volumes and Data
+.docker/
+docker-volumes/
+ldap-data/
+ldap-config/
+
+# Development and Testing
+test-results/
+test-output/
+.tox/
+.hypothesis/
+*.prof
+load-test-results/
+
+# OS Specific
+Thumbs.db
+.directory
+*.pid
+.lock
+
+# Temporary Test Data
+test-data/
+tmp-test/
+test-output/
+
+# CI/CD
+.github/workflows/*.log
+.gitlab-ci/*.log
+.circleci/*.log
+
+# Secrets and Sensitive Data
+secrets/
+.secrets
+.vault
+
+# Docker Compose Override (local configuration)
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Temporary Docker Files
+.dockerignore~
+
+# Node modules (if any frontend components)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Compiled Documentation
+docs/_build/
+site/
+
+# Performance Testing
+perf/
+profile/
+benchmark/
+
+# Temporary SSL/TLS test files
+*.csr
+*.cer
+ca.key
+intermediate.key
+
+# Vagrant
+.vagrant/
+*.box
+
+# Ansible
+*.retry
+
+# Generated Files
+generated/
+dist/
+build/
+
+# Ignore large test data files
+large-data/
+large-test-*.ldif
+
+# Cloud Provider Configs (if using cloud)
+.terraform/
+terraform.tfstate*
+.aws/credentials
+.gcp/
+.azure/
+
+# Application Specific
+*.dylib
+*.so
+*.o
+*.a
+
+# Keep important files even with wildcards
+!.gitkeep
+!config/.gitkeep
+!ldap/ldif/.gitkeep
+!scripts/.gitkeep
+!monitoring/.gitkeep
+!testing/.gitkeep
+!security/.gitkeep
+
+# Do NOT ignore these important files
+!README.md
+!requirements.txt
+!docker-compose.yml
+!Makefile
+!config/slapd.conf.example
+!config/ldap.conf.example
+!ldap/ldif/base.ldif
+!ldap/ldif/users.ldif
+!ldap/ldif/groups.ldif
+!ldap/ldif/policies.ldif
+!documentation/ARCHITECTURE.md
+!documentation/SECURITY.md
+!documentation/TROUBLESHOOTING.md

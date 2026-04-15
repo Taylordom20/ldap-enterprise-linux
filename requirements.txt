@@ -1,0 +1,28 @@
+# Python Dependencies for LDAP Enterprise Linux Project
+#
+# These are optional Python utilities for advanced LDAP administration.
+# Not required for basic operation with Docker or standard installation.
+#
+# Install with: pip install -r requirements.txt
+
+# LDAP client library (pure Python, no OpenLDAP required)
+ldap3==2.9.1
+
+# Configuration file parsing
+pyyaml==6.0
+
+# HTTP requests for monitoring/API integrations
+requests==2.31.0
+
+# Command-line interface utilities
+click==8.1.7
+
+# Logging enhancements
+python-json-logger==2.0.7
+
+# Database utilities
+sqlalchemy==2.0.23
+
+# Testing
+pytest==7.4.3
+pytest-cov==4.1.0

@@ -1,0 +1,315 @@
+# ========================================================================
+# LDIF File: Access Control Lists (ACLs)
+#
+# Defines fine-grained access control rules for the LDAP directory.
+# These rules enforce authorization policies for different user classes,
+# sensitive attributes, and operations.
+#
+# ACL Evaluation:
+#   - Rules are evaluated in order (first match wins)
+#   - More specific rules should come before general rules
+#   - Explicit deny (none) overrides other rules
+#
+# Usage: ldapadd -x -D "cn=admin,dc=enterprise,dc=local" \
+#                -w adminPassword123 -f access-control.ldif
+#
+# Note: These ACLs are represented as LDAP entries for management purposes.
+# In production slapd.conf, use olcAccess directives in cn=config.
+#
+# ========================================================================
+
+version: 1
+
+# ========================================================================
+# ACL PRINCIPLE 1: Admin Full Access
+# The admin user has unrestricted control over the entire directory
+# ========================================================================
+
+dn: cn=acl-admin-full-access,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-admin-full-access
+description: Admin user has full manage access to all directory entries
+olcAccess: {0}to * by dn.exact="cn=admin,dc=enterprise,dc=local" manage by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACL PRINCIPLE 2: Password Management
+# Users can change their own password, admins can change any password
+# ========================================================================
+
+dn: cn=acl-userpassword-self-write,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-userpassword-self-write
+description: Users can change their own password; admins can change any password
+olcAccess: {0}to attrs=userPassword
+    by self write
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by anonymous auth
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACL PRINCIPLE 3: Shadow Attributes
+# Shadow password attributes (used for password aging) restricted to admins
+# ========================================================================
+
+dn: cn=acl-shadow-attributes-admin,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-shadow-attributes-admin
+description: Shadow password attributes restricted to administrators
+olcAccess: {0}to attrs=shadowMax,shadowMin,shadowWarning,shadowInactive,shadowExpire,shadowLastChange
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACL PRINCIPLE 4: Account Lock Status
+# Password failure tracking attributes (account lockout) - admin only
+# ========================================================================
+
+dn: cn=acl-account-lockout-admin,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-account-lockout-admin
+description: Account lockout status accessible only to administrators
+olcAccess: {0}to attrs=pwdFailureTime,pwdAccountLockedTime,pwdChangedTime
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACL PRINCIPLE 5: Policy Attributes
+# Password policy attributes restricted to administrators
+# ========================================================================
+
+dn: cn=acl-policy-attributes-admin,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-policy-attributes-admin
+description: Password policy attributes restricted to administrators
+olcAccess: {0}to attrs=pwdMaxAge,pwdInHistory,pwdMaxFailure,pwdLockoutDuration
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by self none
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACL PRINCIPLE 6: User Self-Read
+# Users can read their own entry and personal attributes
+# ========================================================================
+
+dn: cn=acl-user-self-read-inetorgperson,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-user-self-read-inetorgperson
+description: Users can read their own inetOrgPerson attributes
+olcAccess: {0}to filter="(objectClass=inetOrgPerson)" attrs=@inetOrgPerson
+    by self read
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+dn: cn=acl-user-self-read-posixaccount,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-user-self-read-posixaccount
+description: Users can read their own POSIX account attributes
+olcAccess: {0}to filter="(objectClass=posixAccount)" attrs=@posixAccount
+    by self read
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACL PRINCIPLE 7: Group Read Access
+# All authenticated users can read group information for authorization checks
+# ========================================================================
+
+dn: cn=acl-group-read-members,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-group-read-members
+description: All users can read group memberships for authorization
+olcAccess: {0}to filter="(objectClass=posixGroup)" attrs=cn,gidNumber,memberUid,member,description
+    by users read
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACL PRINCIPLE 8: Service Account Access
+# Service accounts have limited read access for authentication/authorization
+# ========================================================================
+
+dn: cn=acl-service-account-read,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-service-account-read
+description: Service accounts can read user and group data for auth purposes
+olcAccess: {0}to filter="(objectClass=posixAccount)"
+    attrs=uid,cn,uidNumber,gidNumber,homeDirectory,loginShell,mail,gecos
+    by dn.base="ou=systems,dc=enterprise,dc=local" read
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# ACL PRINCIPLE 9: Directory Search
+# All authenticated users can search the directory structure
+# ========================================================================
+
+dn: cn=acl-general-read,ou=policies,dc=enterprise,dc=local
+objectClass: top
+objectClass: device
+cn: acl-general-read
+description: Authenticated users can read general directory information
+olcAccess: {0}to *
+    by users read
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by anonymous auth
+    by * none
+createTimestamp: 20260415120000Z
+modifyTimestamp: 20260415120000Z
+
+# ========================================================================
+# REFERENCE: ACL Directive Syntax
+#
+# olcAccess: {order}to <target> [filter=...] [attrs=...]
+#   by <who> <access-level> [control=...]
+#
+# Target Matching:
+#   *                          - All entries
+#   dn.exact=<dn>              - Exact DN match
+#   dn.base=<dn>               - Base-level match (exact or subtree)
+#   dn.subtree=<dn>            - Subtree scope match
+#   dn.onelevel=<dn>           - One-level scope match
+#   dn.self                    - Own entry only
+#   dn.children                - All children (not entry itself)
+#   filter=<ldap-filter>       - Entries matching LDAP filter
+#   attrs=<attr1,attr2,...>    - Specific attributes
+#   attrs=@<class>             - All attributes of objectClass
+#
+# Subject Matching (by clause):
+#   self                       - The user accessing their own entry
+#   dn.exact=<dn>              - Specific user DN
+#   dn.base=<dn>               - Users under base DN
+#   dnattr=<attribute>         - Users referenced by attribute
+#   users                      - Any authenticated user
+#   anonymous                  - Unauthenticated access
+#   *                          - Match all
+#
+# Access Levels (highest to lowest):
+#   manage (=m)                - Read, write, delete, add, modify (all)
+#   write (=w)                 - Create, modify, delete
+#   read (=r)                  - Read attribute values
+#   search (=s)                - Search/find entries
+#   compare (=c)               - Compare attribute values
+#   auth (=x)                  - Authentication/bind only
+#   disclose (=d)              - Disclose entry existence
+#   none (=0)                  - No access (deny)
+#
+# Control Assertions:
+#   ssf=<value>                - Require security strength factor >= value
+#   transport_ssf=<value>      - Require transport SSF
+#   tls_ssf=<value>            - Require TLS SSF
+#   sasl_ssf=<value>           - Require SASL SSF
+#
+# Evaluation Rules:
+#   1. ACL rules are processed top-to-bottom
+#   2. First matching rule grants/denies access
+#   3. If no rules match, default deny
+#   4. More specific rules should come before general rules
+#   5. "none" access explicitly denies (stops further evaluation)
+#
+# ========================================================================
+
+# ========================================================================
+# BEST PRACTICES FOR ACL CONFIGURATION
+#
+# 1. PRINCIPLE OF LEAST PRIVILEGE
+#    - Grant minimum necessary permissions
+#    - Deny by default, allow specific cases
+#    - Use explicit "none" to prevent escalation
+#
+# 2. SENSITIVE ATTRIBUTE PROTECTION
+#    - Restrict password hashes to admins/self
+#    - Restrict shadow attributes to admins
+#    - Restrict policy attributes to admins
+#    - Restrict account status to admins
+#
+# 3. USER PRIVACY
+#    - Allow users to read own attributes
+#    - Prevent users from reading others' passwords
+#    - Allow users to read group memberships
+#    - Allow users to change own password only
+#
+# 4. SERVICE ACCOUNT ISOLATION
+#    - Create dedicated service accounts
+#    - Restrict to specific attributes needed
+#    - Use bind DN-based matching
+#    - Regular audit of service account access
+#
+# 5. AUTHORIZATION DATA
+#    - Allow all users to read group memberships
+#    - Needed for authorization in applications
+#    - Include memberUid and member attributes
+#    - Restrict to posixGroup entries
+#
+# 6. ADMIN ESCALATION
+#    - Use exact DN matching for admin users
+#    - Never assume admin status from attributes
+#    - Maintain separate admin credentials
+#    - Log admin access for audit
+#
+# 7. TESTING AND VALIDATION
+#    - Test ACLs with different user contexts
+#    - Verify sensitive attributes are protected
+#    - Verify expected access is granted
+#    - Use ldapsearch -b with different binds
+#
+# 8. DOCUMENTATION
+#    - Document each ACL rule's purpose
+#    - Explain why each restriction exists
+#    - Maintain change history
+#    - Review quarterly for compliance
+#
+# ========================================================================
+
+# ========================================================================
+# EXAMPLE: Testing ACLs
+#
+# As admin:
+#   ldapsearch -x -H ldap://localhost:389 \
+#     -D "cn=admin,dc=enterprise,dc=local" \
+#     -w adminPassword123 \
+#     -b "ou=users,dc=enterprise,dc=local" \
+#     "uid=jsmith"
+#   (Should see all attributes)
+#
+# As regular user:
+#   ldapsearch -x -H ldap://localhost:389 \
+#     -D "uid=jsmith,ou=users,dc=enterprise,dc=local" \
+#     -w UserPassword123! \
+#     -b "ou=users,dc=enterprise,dc=local" \
+#     "uid=jsmith"
+#   (Should see personal attributes, NOT password)
+#
+# As anonymous:
+#   ldapsearch -x -H ldap://localhost:389 \
+#     -b "ou=groups,dc=enterprise,dc=local" \
+#     "cn=developers"
+#   (Should fail - authentication required)
+#
+# ========================================================================

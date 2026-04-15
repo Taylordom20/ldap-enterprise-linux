@@ -1,0 +1,314 @@
+# ========================================================================
+# OpenLDAP Configuration File (slapd.conf)
+#
+# This is an example configuration for OpenLDAP server suitable for
+# enterprise Linux directory service deployments.
+#
+# Modern OpenLDAP (2.4+) also uses cn=config format (LDIF-based config).
+# This file demonstrates the traditional slapd.conf format for reference.
+#
+# Note: The osixia/openldap Docker image uses dynamic configuration.
+# For manual deployments, copy this to /etc/ldap/slapd.conf and adjust.
+#
+# Configuration Guidelines:
+#   - Run slaptest -f slapd.conf to validate configuration
+#   - Use absolute paths for all file references
+#   - Restart slapd after any changes: systemctl restart slapd
+#   - Check logs for configuration errors: /var/log/slapd.log
+#
+# ========================================================================
+
+# Global Configuration
+################################################################################
+
+# Server identifier
+pid-file /var/run/ldap/slapd.pid
+argsfile /var/run/ldap/slapd.args
+
+# Logging configuration
+# Log levels: none=0, emergency=1, alert=2, critical=3, error=4,
+#             warning=5, notice=6, info=7, debug=8, debug2-128
+# Typical production: 256 (connection activity)
+# Typical development: 256 | 512 | 16384 (stats, timing, details)
+loglevel 256
+
+# Connection and thread management
+maxconn 1000           # Maximum concurrent connections
+threads 32             # Number of worker threads
+
+# Limits on operations
+sizelimit 500000       # Maximum search results
+timelimit 3600         # Maximum operation time (seconds)
+
+
+# Module Loading
+################################################################################
+
+# Load required schema modules
+modulepath /usr/lib/ldap
+moduleload back_mdb.la
+
+
+# Schema Definition
+################################################################################
+
+# Include standard schema files
+include /etc/ldap/schema/core.schema
+include /etc/ldap/schema/cosine.schema
+include /etc/ldap/schema/nis.schema
+include /etc/ldap/schema/inetorgperson.schema
+
+# Include additional schema for password policies
+# include /etc/ldap/schema/ppolicy.schema
+
+
+# Backend Database Configuration
+################################################################################
+
+# MDB Backend (Modern Database) - Recommended
+# High performance, ACID compliant, thread-safe
+database mdb
+
+# Base DN for this database
+suffix "dc=enterprise,dc=local"
+
+# Root/Admin user
+rootdn "cn=admin,dc=enterprise,dc=local"
+
+# Root password (generate with: slappasswd -h {CRYPT})
+# Never put plaintext passwords in production configs!
+rootpw {CRYPT}$6$rounds=656000$salt$hashedpassword
+
+# Directory where database files are stored
+directory /var/lib/ldap
+
+# MDB specific options
+maxsize 1073741824    # 1GB maximum database size
+
+# Database access permissions
+dbconfig set_cachesize 0 268435456 1    # 256MB cache
+
+# Set number of locks for transaction support
+# Increase if you see "No space left on device" errors
+dbconfig set_lk_max_objects 1500
+dbconfig set_lk_max_locks 1500
+dbconfig set_lk_max_lockers 1500
+
+# Search index definitions
+# Add indices for frequently searched attributes
+index objectClass eq
+index uid eq
+index cn eq,sub
+index mail eq
+index gidNumber eq
+index uidNumber eq
+index memberUid eq
+index member eq
+index cn,sn,mail sub
+index displayName sub
+index description sub
+index cn,sn pres,eq,approx,sub
+index mail pres,eq,sub
+index givenName eq,sub
+
+
+# Overlay Configuration
+################################################################################
+
+# Referential Integrity Overlay
+# Ensures group members are deleted when users are deleted
+overlay refint
+refint_attributes member memberUid
+
+# Operational Attributes Overlay (for timestamps)
+overlay operational
+
+# UniqueID Overlay (optional)
+# Ensures certain attributes are globally unique
+# overlay unique
+# unique_attributes uid mail
+
+
+# Security Configuration
+################################################################################
+
+# TLS/SSL Configuration
+# Uncomment and configure for production use
+
+# TLS certificate files
+# TLSCertificateFile /etc/ldap/certs/ldap.crt
+# TLSCertificateKeyFile /etc/ldap/certs/ldap.key
+# TLSCACertificateFile /etc/ldap/certs/ca.crt
+
+# TLS options
+# TLSVerifyClient never    # never, allow, try, demand
+# TLSCipherSuite DEFAULT:!MEDIUM
+# TLSProtocolMin 3.1       # TLS 1.2
+
+# Force TLS on standard LDAP port (StartTLS)
+# require tls
+
+# Listen on LDAPS port with direct TLS
+# On standard deployments, add to slapd invocation:
+# slapd -l ldaps:/// ...
+
+
+# Access Control Lists (ACL)
+################################################################################
+
+# By default, everyone can read everything
+# More restrictive policies should be implemented based on security needs
+
+# Allow admin full access
+access to *
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by * none
+
+# Users can change their own password
+access to attrs=userPassword
+    by self write
+    by dn.exact="cn=admin,dc=enterprise,dc=local" write
+    by anonymous auth
+    by * none
+
+# Users can read their own attributes
+access to dn.subtree="ou=users,dc=enterprise,dc=local"
+    by self read
+    by dn.exact="cn=admin,dc=enterprise,dc=local" write
+    by * none
+
+# Everyone can read group information for authorization
+access to filter="(objectClass=posixGroup)"
+    by users read
+    by dn.exact="cn=admin,dc=enterprise,dc=local" write
+    by * none
+
+# Everyone can read directory structure
+access to *
+    by users read
+    by dn.exact="cn=admin,dc=enterprise,dc=local" manage
+    by * none
+
+
+# Optional: Replication Configuration
+################################################################################
+
+# For multi-master replication, add SyncRepl overlay
+# This example shows Provider (Primary) configuration
+
+# overlay syncprov
+# syncprov-checkpoint 100 10    # Checkpoint after 100 changes or 10 minutes
+# syncprov-sessionlog 100       # Keep 100 entries for replication
+
+# For Consumers (Secondary servers), add to database section:
+# syncrepl rid=001
+#   provider=ldap://primary.example.com:389
+#   type=refreshAndPersist
+#   binddn="cn=replicator,dc=enterprise,dc=local"
+#   bindcred=replicatorPassword
+#   searchbase="dc=enterprise,dc=local"
+#   retry="60 +"
+#   timeout=1000
+
+# mirrormode on     # Enable multi-master replication
+
+
+# Advanced Options
+################################################################################
+
+# Client-initiated transfer size limits
+# Useful for preventing large transfers over slow links
+# sockbuf_max_incoming 262144
+
+# Enable server statistics collection
+# stats on
+
+# Soft-limit for search results (can be overridden by client)
+# sizelimit soft 500
+
+# Disallow bind with empty password
+disallow bind_anon
+
+# Keep connections open longer for replication
+# idletimeout 600
+
+# Trust X-Forwarded-For header if behind reverse proxy
+# (Security: only enable if you control the reverse proxy)
+# allow reverse-lookup
+
+
+# Password Policy (Overlay Configuration)
+################################################################################
+
+# Note: ppolicy overlay requires ppolicy.schema to be included
+# Uncomment section at end of schema includes above
+
+# overlay ppolicy
+# ppolicy_default "cn=default-password-policy,ou=policies,dc=enterprise,dc=local"
+
+# Password policy options
+# pwdMaxAge: 7776000              # 90 days
+# pwdExpireWarning: 604800        # 7 days
+# pwdInHistory: 5                 # Remember 5 passwords
+# pwdMaxFailure: 3                # Lock after 3 failures
+# pwdLockout: TRUE                # Enable lockout
+# pwdLockoutDuration: 900         # 15 minute lockout
+# pwdMustChange: TRUE             # Force change on first login
+# pwdAllowUserChange: TRUE        # Allow user self-service password change
+# pwdSafeModify: TRUE             # Require old password to set new
+
+
+# Monitoring
+################################################################################
+
+# Enable cn=Monitor backend for monitoring
+database monitor
+
+# Monitor access control (restrict to local)
+access to *
+    by dn.exact="cn=admin,dc=enterprise,dc=local" read
+    by localhost read
+    by * none
+
+
+# ========================================================================
+# Additional Configuration Notes
+#
+# 1. SCHEMA CUSTOMIZATION
+#    To add custom schema:
+#    - Create .schema file in /etc/ldap/schema/
+#    - Include it: include /etc/ldap/schema/custom.schema
+#    - Run slaptest to validate
+#
+# 2. PERFORMANCE TUNING
+#    - Increase cache size for large directories
+#    - Add more indices for frequently searched attributes
+#    - Increase thread count for high concurrency
+#    - Monitor mdb with slapd stats
+#
+# 3. BACKUP AND MAINTENANCE
+#    - Regular backups: slapcat -b "dc=enterprise,dc=local" > backup.ldif
+#    - Index rebuild: slapindex
+#    - Database check: slapd -t (test mode)
+#
+# 4. MIGRATION FROM BACK_BDB
+#    If upgrading from back_bdb:
+#    - MDB is a drop-in replacement
+#    - Data format compatibility ensures seamless migration
+#    - Remove old BDB-specific options (cachesize, etc.)
+#
+# 5. TROUBLESHOOTING
+#    - Increase loglevel for debugging
+#    - Check /var/log/slapd.log for errors
+#    - Use ldapsearch to test configuration
+#    - Validate with: slaptest -f slapd.conf
+#
+# 6. SECURITY BEST PRACTICES
+#    - Enforce TLS/STARTTLS in production
+#    - Use strong admin password (>16 characters)
+#    - Limit access with ACLs
+#    - Enable audit logging
+#    - Regularly update OpenLDAP
+#    - Monitor failed authentication attempts
+#
+# ========================================================================
